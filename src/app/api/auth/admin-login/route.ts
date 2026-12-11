@@ -7,7 +7,11 @@ import { createClient } from "@/lib/supabase/server"
 export async function POST(request: Request) {
   if (!isSupabaseReady()) return NextResponse.json({ error: "登录服务尚未配置。" }, { status: 503 })
   const origin = request.headers.get("origin") // 防止外部站点替换用户当前登录会话。
-  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "请求来源无效。" }, { status: 403 })
+  const requestUrl = new URL(request.url)
+  const publicHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim() || request.headers.get("host") || requestUrl.host // Netlify内部地址不能当成浏览器访问地址。
+  const publicProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() || requestUrl.protocol.slice(0, -1)
+  const publicOrigin = process.env.URL || `${publicProtocol}://${publicHost}` // 优先使用平台声明的原站点地址。
+  if (origin && origin !== requestUrl.origin && origin !== publicOrigin) return NextResponse.json({ error: "请求来源无效。" }, { status: 403 })
   const supabase = createClient()
   const adminEmail = process.env.XMZ_ADMIN_EMAIL || "xuxiaomei@xmz-os.local" // 复用原快捷账号，保持原数据归属。
   const adminPassword = process.env.XMZ_ADMIN_PASSWORD || "xmz-admin-local-password-2026" // 原有配置仅在服务端使用，不返回浏览器。

@@ -90,6 +90,12 @@ describe("restored Xiaomei shortcut login", () => {
     assert.equal(response.status, 401)
     assert.notEqual((await response.json()).ok, true)
   })
+  it("Netlify内部转发地址不应阻止原站点的快捷登录", async () => {
+    const fixture = routeFixture(async () => ({ data: { session: {} }, error: null }))
+    const response = await fixture.post(new Request("http://localhost:8888/api/auth/admin-login", { method: "POST", headers: { origin: "https://app.example.test", host: "localhost:8888", "x-forwarded-host": "app.example.test", "x-forwarded-proto": "https" } }))
+    assert.equal(response.status, 200)
+    assert.equal(fixture.calls.length, 1)
+  })
   it("其他站点不能借快捷入口替换当前会话", async () => {
     const fixture = routeFixture(async () => { throw new Error("must not authenticate") })
     const response = await fixture.post(new Request("https://app.example.test/api/auth/admin-login", { method: "POST", headers: { origin: "https://other.example.test" } }))
