@@ -1,0 +1,8 @@
+"use client"
+import { fieldClass } from './shared'
+import type { JsonObject } from '@/lib/knowledge/governance-types'
+/** XMZADD 20261211 用户明确填写审核目的和适用范围，不将旧内容自动确认为当前或已验证。 */
+export function GovernanceFields({reason,setReason,governance,setGovernance,identifiers,setIdentifiers}:{reason:string;setReason:(v:string)=>void;governance:string;setGovernance:(v:string)=>void;identifiers:string;setIdentifiers:(v:string)=>void}) {return <div className="space-y-3 rounded-md border border-border p-4"><label className="block text-sm">审核理由 *<textarea value={reason} onChange={e=>setReason(e.target.value)} maxLength={2000} rows={2} className={fieldClass} placeholder="说明纳管或修改目的，以及人工核对情况"/></label><details><summary className="cursor-pointer text-sm text-muted-foreground">范围、永久编号与验证请求</summary><p className="my-2 text-xs text-muted-foreground">默认上下文待确认、未验证。请求已验证须提供同范围的 tested / observed 获准证据，最终由人工审核决定。</p><label className="block text-xs">治理信息 JSON<textarea value={governance} onChange={e=>setGovernance(e.target.value)} rows={6} className={fieldClass}/></label><label className="mt-2 block text-xs">永久编号 JSON 数组（保留 ART / KB 原编号，不使用 SRC / LOC 来源号）<textarea value={identifiers} onChange={e=>setIdentifiers(e.target.value)} rows={3} className={fieldClass}/></label></details></div>}
+/** XMZADD 20261211 治理字段由服务端再核对，浏览器仅负责格式提示。 */
+export function governancePayload(governance:string,identifiers:string):JsonObject {return {governance:JSON.parse(governance),identifiers:JSON.parse(identifiers)}}
+export const defaultGovernance=JSON.stringify({origin_context:'legacy_unknown',verification_request:'unverified',scope:{}},null,2)

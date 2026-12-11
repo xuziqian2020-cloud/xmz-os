@@ -4,7 +4,7 @@ import { describe, it } from "node:test"
 
 describe("learning center persistence", () => {
   it("creates learner-owned progress, notes, attempts, and project evidence tables with RLS", () => {
-    const source = readFileSync("supabase/migrations/004_learning_center.sql", "utf8")
+    const source = readFileSync("supabase/legacy-migrations/004_learning_center.sql", "utf8")
 
     assert.match(source, /CREATE TABLE IF NOT EXISTS learning_progress/)
     assert.match(source, /CREATE TABLE IF NOT EXISTS learning_notes/)
@@ -69,7 +69,7 @@ describe("learning center persistence", () => {
   })
 
   it("allows graduation acceptance only through a reviewer-controlled UAT record", () => {
-    const source = readFileSync("supabase/migrations/004_learning_center.sql", "utf8")
+    const source = readFileSync("supabase/legacy-migrations/004_learning_center.sql", "utf8")
     const reviews = readFileSync("src/app/api/learning/reviews/route.ts", "utf8")
 
     assert.match(source, /reviewer_id/)

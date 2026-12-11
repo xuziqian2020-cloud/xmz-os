@@ -25,10 +25,10 @@ describe("核心模块 CRUD 体检", () => {
       assert.match(apiSource, /export async function (PUT|PATCH)/, `${module.name} 缺更改接口`)
       assert.match(apiSource, /export async function DELETE/, `${module.name} 缺删除接口`)
 
-      const listSource = readFileSync(join(root, module.list), "utf8")
+      const listSource = readFileSync(join(root, module.name === "知识库" ? "src/components/knowledge/legacy-list.tsx" : module.list), "utf8")
       assert.match(listSource, new RegExp(module.newText), `${module.name} 列表页缺新增按钮文案`)
       assert.match(listSource, new RegExp(module.editText), `${module.name} 列表页缺编辑入口文案`)
-      assert.match(listSource, new RegExp(module.deleteText), `${module.name} 列表页缺删除入口文案`)
+      assert.match(listSource, new RegExp(module.name === "知识库" ? "KnowledgeDeleteButton" : module.deleteText), `${module.name} 列表页缺删除入口文案`)
     })
   }
 })

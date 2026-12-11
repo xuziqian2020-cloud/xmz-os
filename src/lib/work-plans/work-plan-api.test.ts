@@ -12,9 +12,9 @@ describe("work plan api", () => {
     assert.equal(listSource.includes("请选择所属项目"), false)
   })
 
-  it("allows local admin dashboard reads through an explicit request header", () => {
-    assert.match(listSource, /x-xmz-local-admin/)
-    assert.match(listSource, /isLocalAdminRequest/)
+  it("未登录读取不能使用伪造本地标记绕过", () => {
+    assert.equal(listSource.includes("isLocalAdminRequest"), false)
+    assert.match(listSource, /if \(!user\)/)
   })
 
   it("resets progress to 0 when a completed plan is changed back to in progress", () => {

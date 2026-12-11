@@ -44,7 +44,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
     }
 
     const result = await recognizeUnlimitedOcrFile(createFile(), {
-      env: {
+      env: { NODE_ENV: "test",
         BAIDU_OCR_API_KEY: "api-key",
         BAIDU_OCR_SECRET_KEY: "secret-key",
       },
@@ -104,7 +104,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
       }),
       (error: unknown) => error instanceof UnlimitedOcrError
@@ -122,7 +122,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
     }
 
     await assert.rejects(
-      recognizeUnlimitedOcrFile(createFile(), { env: {}, fetchImpl }),
+      recognizeUnlimitedOcrFile(createFile(), { env: { NODE_ENV: "test",}, fetchImpl }),
       (error: unknown) => error instanceof UnlimitedOcrError
         && error.message === "尚未配置百度 Unlimited-OCR 凭据"
         && error.statusCode === 503,
@@ -144,7 +144,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
       }),
       (error: unknown) => error instanceof UnlimitedOcrError
@@ -167,7 +167,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
       }),
       (error: unknown) => error instanceof UnlimitedOcrError
@@ -191,7 +191,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
         maxPolls: 2,
         sleep: async () => undefined,
@@ -207,7 +207,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
       }),
       (error: unknown) => error instanceof UnlimitedOcrError
@@ -228,7 +228,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
       }),
       (error: unknown) => error instanceof UnlimitedOcrError
@@ -244,7 +244,7 @@ describe("百度 Unlimited-OCR 客户端", () => {
 
     await assert.rejects(
       recognizeUnlimitedOcrFile(createFile(), {
-        env: { BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
+        env: { NODE_ENV: "test", BAIDU_OCR_API_KEY: "api-key", BAIDU_OCR_SECRET_KEY: "secret-key" },
         fetchImpl,
       }),
       (error: unknown) => error instanceof UnlimitedOcrError

@@ -1,0 +1,201 @@
+{
+  "author": "XMZUPDATE 20261211",
+  "stage": "parent_fixes_and_production_apply",
+  "syntax_only": {
+    "scope": "syntax_only_no_database",
+    "results": [
+      {
+        "file": "proposed/00_preflight.readonly.sql",
+        "statements": 14,
+        "parse": true,
+        "sha256": "c5cc8dac4a37c88abbf120abdd90100d5b43c21d8bb07874a7ec867e3363a488"
+      },
+      {
+        "file": "proposed/10_governance_schema.review.sql",
+        "statements": 174,
+        "parse": true,
+        "sha256": "96ea7237b1e7a8f027f51c3d6e82f56b5bd8f7f495a3c81a897b2fd0bb0d5b3e"
+      },
+      {
+        "file": "proposed/20_security_boundary.review.sql",
+        "statements": 52,
+        "parse": true,
+        "sha256": "9592f7c8d6e546bab129de3a047da181cb24d1fb682b381dfb5432cd58cc74b5"
+      },
+      {
+        "file": "proposed/30_governance_rpc.review.sql",
+        "statements": 133,
+        "parse": true,
+        "sha256": "6bc16c2f27610e467cf79f7900b77ce4007e1f4533bbdf440604453554c9c319"
+      },
+      {
+        "file": "proposed/40_private_storage.review.sql",
+        "statements": 8,
+        "parse": true,
+        "sha256": "7281b0fe09a49628a02a3e3546bafbb020b643862b09607b0ac50270cecf3161"
+      },
+      {
+        "file": "proposed/90_postflight.readonly.sql",
+        "statements": 14,
+        "parse": true,
+        "sha256": "9b2eff3f7c98f131bea25fb17be23bc0959a9a5f1401094846415419bdbc7f04"
+      },
+      {
+        "file": "proposed/91_validate_constraints.review.sql",
+        "statements": 14,
+        "parse": true,
+        "sha256": "8a32697f2c47eb086297605d48e60f25aa1c6870610f9315f648599ed447b693"
+      },
+      {
+        "file": "migrations/20260820015246_004_learning_center.sql",
+        "statements": 1,
+        "parse": true,
+        "sha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+      },
+      {
+        "file": "migrations/20261211054732_xmz_current_application_baseline.sql",
+        "statements": 4,
+        "parse": true,
+        "sha256": "2ea787bcdd229a5cc5423cc194877603d404be0234c3ec3abf8647100e7bc598"
+      },
+      {
+        "file": "migrations/20261211060517_xmz_governance_schema.sql",
+        "statements": 364,
+        "parse": true,
+        "sha256": "3a78e20b0d1dde14a3fac260b46480f0647f68f0b1686303f4bf6ba1c321723f"
+      }
+    ]
+  },
+  "procedure_syntax_only": {
+    "scope": "PG18_SYNTAX_ONLY_NOT_PG17_RUNTIME",
+    "results": [
+      {
+        "file": "10_governance_schema.review.sql",
+        "function": "private.valid_counts",
+        "parsed": true
+      },
+      {
+        "file": "10_governance_schema.review.sql",
+        "function": "private.check_report_timezone",
+        "parsed": true
+      },
+      {
+        "file": "10_governance_schema.review.sql",
+        "function": "private.protect_client_tombstone",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.request_context",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.append_event",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.is_managed",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.protect_managed_body",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.protect_governed_relation",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.reject_history_mutation",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.check_published_consistency",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_knowledge_search",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_asset_detail",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.assert_payload_types",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.validate_proposal_payload",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.read_business_body",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_submit_proposal",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.write_business_body",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_review_proposal",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_submit_feedback",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_knowledge_workspace",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "public.xmz_changes",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.check_applied_proposal",
+        "parsed": true
+      },
+      {
+        "file": "30_governance_rpc.review.sql",
+        "function": "private.check_ingest_integrity",
+        "parsed": true
+      }
+    ]
+  },
+  "production_applied": true,
+  "test_environment_created": false,
+  "all_mutations_transactional": true,
+  "failed_attempts_fully_rolled_back": true,
+  "original_business_preserved": true,
+  "runtime_write_flows_tested": false,
+  "notes": [
+    "静态结果中的CLI临时文件名随后按线上实际登记对齐",
+    "旧预审记录保留pre-review文件，不能用其旧hash校验最终SQL",
+    "原有22表292行全部原字段在变更前后相同",
+    "新提案/审核写入、多连接、备份恢复和Storage HTTP未做运行测试"
+  ]
+}

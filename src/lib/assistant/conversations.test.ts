@@ -4,7 +4,7 @@ import { describe, it } from "node:test"
 
 describe("assistant conversations", () => {
   it("adds Supabase tables for Xiaomei conversation history", () => {
-    const source = readFileSync("supabase/migrations/003_assistant_conversations.sql", "utf8")
+    const source = readFileSync("supabase/legacy-migrations/003_assistant_conversations.sql", "utf8")
 
     assert.match(source, /CREATE TABLE IF NOT EXISTS assistant_conversations/)
     assert.match(source, /CREATE TABLE IF NOT EXISTS assistant_messages/)

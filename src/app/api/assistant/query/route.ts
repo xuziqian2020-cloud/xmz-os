@@ -16,7 +16,8 @@ export async function GET(request: Request) {
 
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user && !isLocalAdminRequest(request)) {
+  // XMZUPDATE 20261211 读取业务必须具有真实会话，客户端标记不再绕过身份检查。
+  if (!user) {
     return NextResponse.json({ error: "未登录", sql: spec.sql, resultLabel: spec.resultLabel, rows: [] }, { status: 401 })
   }
 
@@ -41,8 +42,4 @@ export async function GET(request: Request) {
   const { data, error } = await query
   if (error) return NextResponse.json({ error: error.message, sql: spec.sql, resultLabel: spec.resultLabel, rows: [] }, { status: 500 })
   return NextResponse.json({ sql: spec.sql, resultLabel: spec.resultLabel, rows: data ?? [] })
-}
-
-function isLocalAdminRequest(request: Request): boolean {
-  return request.headers.get("x-xmz-local-admin") === "1"
 }

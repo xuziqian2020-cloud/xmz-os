@@ -1,33 +1,18 @@
 import { NextResponse } from "next/server"
-import { signInOrSignUpWithPassword } from "@/lib/auth/password-login"
+import { authenticateExistingAccount } from "@/lib/auth/password-login"
 import { isSupabaseReady } from "@/lib/supabase/config"
 import { createClient } from "@/lib/supabase/server"
 
-export async function POST() {
-  if (!isSupabaseReady()) {
-    return NextResponse.json({ ok: true, mode: "local-admin" })
-  }
-
-  const supabase = createClient()
-  const adminEmail = process.env.XMZ_ADMIN_EMAIL || "xuxiaomei@xmz-os.local"
-  const adminPassword = process.env.XMZ_ADMIN_PASSWORD || "xmz-admin-local-password-2026"
-  const fallbackEmail = buildStableShortcutEmail()
-  const candidates = Array.from(new Set([adminEmail, "xuxiaomei@xmz.local", fallbackEmail]))
-
-  let lastMessage = ""
-  for (const email of candidates) {
-    const result = await signInOrSignUpWithPassword(supabase, email, adminPassword)
-    if (result.ok) {
-      return NextResponse.json({ ok: true, mode: "supabase-admin" })
-    }
-    lastMessage = result.message
-  }
-
-  return NextResponse.json({ ok: true, mode: "local-admin", warning: lastMessage })
-}
-
-function buildStableShortcutEmail() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "local"
-  const suffix = Buffer.from(url).toString("hex").slice(0, 12)
-  return `xuxiaomei-${suffix}@xmz.local`
+/** XMZUPDATE 20261211 既有别名仍可登录，但必须校验用户输入的真实密码。 */
+export async function POST(request: Request) {
+  if (!isSupabaseReady()) return NextResponse.json({ error: "登录服务尚未配置。" }, { status: 503 })
+  const origin=request.headers.get("origin") // 阻止其他站点借用登录入口替换用户会话。
+  if (origin && origin!==new URL(request.url).origin) return NextResponse.json({ error: "请求来源无效。" }, { status: 403 })
+  let body: { password?: unknown }
+  try { body=await request.json() } catch { return NextResponse.json({ error: "请求格式无效。" }, { status: 400 }) }
+  if (!body || typeof body!=="object" || Array.isArray(body) || typeof body.password!=="string") return NextResponse.json({ error: "请输入登录密码。" }, { status: 400 })
+  const email=process.env.XMZ_ADMIN_EMAIL || "xuxiaomei@xmz-os.local" // 保留既有账号别名，不生成新账户或回退本地管理员。
+  const result=await authenticateExistingAccount(createClient(),email,body.password)
+  if (!result.ok) return NextResponse.json({ error: result.message }, { status: 401 })
+  return NextResponse.json({ ok: true, mode: "supabase", message: "登录成功" }, { headers: { "Cache-Control": "no-store" } })
 }

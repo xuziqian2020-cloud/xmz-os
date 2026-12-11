@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Header } from "@/components/layout/header"
 import { Sidebar } from "@/components/layout/sidebar"
-import { ADMIN_REMEMBER_FLAG } from "@/lib/auth/local-admin"
+import { ADMIN_REMEMBER_FLAG, migrateRememberedAccount } from "@/lib/auth/local-admin"
 import { createClient } from "@/lib/supabase/client"
 import { isDemoMode } from "@/lib/supabase/demo"
 
@@ -25,16 +25,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMounted(true)
+    try {
+      migrateRememberedAccount(window.localStorage) // 已登录用户也清除旧版残留口令。
+      window.localStorage.removeItem(ADMIN_REMEMBER_FLAG)
+    } catch { /* 浏览器存储权限不参与真实会话认证。 */ }
 
     async function checkSession() {
-      const localShortcutAuthed = window.localStorage.getItem(ADMIN_REMEMBER_FLAG) === "1"
-      if (localShortcutAuthed) {
-        setIsAuthed(true)
-        setConfigError(false)
-        setSessionChecked(true)
-        return
-      }
-
+      // XMZUPDATE 20261211 清除旧免密标记，真实身份由认证服务确认。
       if (demoMode) {
         setIsAuthed(false)
         setConfigError(true)
@@ -47,8 +44,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       try {
         const supabase = createClient()
-        const { data: { session } } = await supabase.auth.getSession()
-        nextIsAuthed = !!session
+        const { data: { user } } = await supabase.auth.getUser()
+        nextIsAuthed = !!user
       } catch (e: any) {
         if (e.message?.includes("Supabase 环境变量")) {
           nextConfigError = true
@@ -71,7 +68,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     try {
       const supabase = createClient()
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
-        setIsAuthed(!!session || window.localStorage.getItem(ADMIN_REMEMBER_FLAG) === "1")
+        setIsAuthed(!!session)
       })
       return () => subscription.unsubscribe()
     } catch {

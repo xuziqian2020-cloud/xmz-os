@@ -1,0 +1,365 @@
+{
+  "author": "XMZADD 20261211",
+  "scope": "KB-INIT-001 V0.3 local SQL only",
+  "remote_database_accessed": false,
+  "remote_mutations_performed": false,
+  "test_database_created_or_started": false,
+  "production_applied": false,
+  "parser_packages": {
+    "pg17": "libpg-query 17.8.3 / PostgreSQL parser170007",
+    "plpgsql_syntax_only": "libpg-query 18.3.0"
+  },
+  "parsing": [
+    {
+      "file": "00_preflight.readonly.sql",
+      "sql_statements": 14,
+      "pg17_sql_parse": true,
+      "pg18_plpgsql_parse": true,
+      "plpgsql_functions": 0,
+      "sql_function_bodies": 0,
+      "sha256": "c5cc8dac4a37c88abbf120abdd90100d5b43c21d8bb07874a7ec867e3363a488"
+    },
+    {
+      "file": "10_governance_schema.review.sql",
+      "sql_statements": 174,
+      "pg17_sql_parse": true,
+      "pg18_plpgsql_parse": true,
+      "plpgsql_functions": 8,
+      "sql_function_bodies": 3,
+      "sha256": "7eaf8651b703c4755b4e6c80dc78319cb3c59713f9c4cf5b47a681a96d06d205"
+    },
+    {
+      "file": "20_security_boundary.review.sql",
+      "sql_statements": 52,
+      "pg17_sql_parse": true,
+      "pg18_plpgsql_parse": true,
+      "plpgsql_functions": 1,
+      "sql_function_bodies": 0,
+      "sha256": "9592f7c8d6e546bab129de3a047da181cb24d1fb682b381dfb5432cd58cc74b5"
+    },
+    {
+      "file": "30_governance_rpc.review.sql",
+      "sql_statements": 129,
+      "pg17_sql_parse": true,
+      "pg18_plpgsql_parse": true,
+      "plpgsql_functions": 22,
+      "sql_function_bodies": 3,
+      "sha256": "e64d7f83c5de0d1b1e661e5ee026be4d95f706b0e8e96c789eefb8daf34882fa"
+    },
+    {
+      "file": "90_postflight.readonly.sql",
+      "sql_statements": 14,
+      "pg17_sql_parse": true,
+      "pg18_plpgsql_parse": true,
+      "plpgsql_functions": 0,
+      "sql_function_bodies": 0,
+      "sha256": "9b2eff3f7c98f131bea25fb17be23bc0959a9a5f1401094846415419bdbc7f04"
+    },
+    {
+      "file": "91_validate_constraints.review.sql",
+      "sql_statements": 14,
+      "pg17_sql_parse": true,
+      "pg18_plpgsql_parse": true,
+      "plpgsql_functions": 0,
+      "sql_function_bodies": 0,
+      "sha256": "8a32697f2c47eb086297605d48e60f25aa1c6870610f9315f648599ed447b693"
+    }
+  ],
+  "approved_field_comparison": [
+    {
+      "table": "asset_registry",
+      "expected_fields": 24,
+      "actual_fields": 24,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_identifiers",
+      "expected_fields": 7,
+      "actual_fields": 7,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_source_catalog",
+      "expected_fields": 9,
+      "actual_fields": 9,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_evidence",
+      "expected_fields": 12,
+      "actual_fields": 12,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_versions",
+      "expected_fields": 13,
+      "actual_fields": 13,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_proposals",
+      "expected_fields": 20,
+      "actual_fields": 20,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_feedback",
+      "expected_fields": 13,
+      "actual_fields": 13,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_ingest_batches",
+      "expected_fields": 14,
+      "actual_fields": 14,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_ingest_items",
+      "expected_fields": 18,
+      "actual_fields": 18,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "table": "asset_audit_events",
+      "expected_fields": 13,
+      "actual_fields": 13,
+      "missing": [],
+      "extra": []
+    }
+  ],
+  "legacy_migrations": [
+    {
+      "file": "001_initial_schema.sql",
+      "sha256": "4dd2f344744dddff1f4de4a4aa90a6b05cbb79f3353eb66ebbeabe91a81203c1",
+      "unchanged": true
+    },
+    {
+      "file": "002_user_profiles.sql",
+      "sha256": "d648ef77c26e1f5adbd8dfc48f920bfd73dc2d6192d0aace25106b838d8e4bd0",
+      "unchanged": true
+    },
+    {
+      "file": "003_assistant_conversations.sql",
+      "sha256": "dba3c861ca61c5de8e78f1fc067b1fc1ccd8049a747c07f6ed33c0b54267e31d",
+      "unchanged": true
+    },
+    {
+      "file": "004_learning_center.sql",
+      "sha256": "fbd80cf773a548f3f1d69e9bbb4861713958990a7f9812e45b250c167b556580",
+      "unchanged": true
+    }
+  ],
+  "new_functions": [
+    {
+      "function": "private.is_tool_actor",
+      "file": "10_governance_schema.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.json_keys_allowed",
+      "file": "10_governance_schema.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.valid_counts",
+      "file": "10_governance_schema.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.valid_asset_shape",
+      "file": "10_governance_schema.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.check_report_timezone",
+      "file": "10_governance_schema.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.protect_client_tombstone",
+      "file": "10_governance_schema.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.request_context",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.approved_hash",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.append_event",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.is_managed",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.protect_managed_body",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.protect_governed_relation",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.reject_history_mutation",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.check_published_consistency",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.asset_dto",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_knowledge_search",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_asset_detail",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.body_keys",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.validate_proposal_payload",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.read_business_body",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_submit_proposal",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.write_business_body",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_review_proposal",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_submit_feedback",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_knowledge_workspace",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "public.xmz_changes",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.check_applied_proposal",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    },
+    {
+      "function": "private.check_ingest_integrity",
+      "file": "30_governance_rpc.review.sql",
+      "explicit_revoke": true,
+      "documentation_comment": true
+    }
+  ],
+  "public_rpc_signatures": [
+    "xmz_knowledge_search",
+    "xmz_asset_detail",
+    "xmz_submit_proposal",
+    "xmz_review_proposal",
+    "xmz_submit_feedback",
+    "xmz_knowledge_workspace",
+    "xmz_changes"
+  ],
+  "policy_baseline_count": 30,
+  "policy_baseline_preserved": true,
+  "utf8_replacement_or_typical_mojibake": [],
+  "not_verified": [
+    "真实PG17对象/类型/权限安装",
+    "NOLOGIN publisher角色与平台迁移成员关系",
+    "实际30策略差分与effective ACL",
+    "两个人类owner及独立Auth工具RLS",
+    "撤销与过期的旧JWT",
+    "owner事务锁多连接提交交错和游标",
+    "幂等及版本冲突运行行为",
+    "原页面与治理UI端到端",
+    "Storage HTTP与本地文件引用",
+    "搜索执行计划和数据规模性能",
+    "旧行NOT VALID约束验收"
+  ],
+  "limitations": [
+    "SQL语法解析不解析数据库对象绑定和实际授权，不证明业务行为通过",
+    "PL/pgSQL过程体静态解析采用PG18解析器，仅作额外语法检查；生产PG17运行仍待验收",
+    "来源目录、关系证据、批次的普通RPC执行器未开放，仅表约束和受控管理边界",
+    "旧文件首次正式纳管要求人类显式规范storage定位符，不自动迁移或改写旧引用",
+    "旧资产首次纳管要求完整获准body，避免旧敏感source自动进入版本",
+    "七个public RPC和所有schema均尚未在数据库安装"
+  ]
+}

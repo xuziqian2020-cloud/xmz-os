@@ -108,12 +108,12 @@ describe("assistant commands", () => {
     })
   })
 
-  it("assistant query route builds SQL before auth and keeps local admin reads explicit", () => {
+  it("assistant query route requires authenticated reads", () => {
     const source = readFileSync("src/app/api/assistant/query/route.ts", "utf8")
 
     assert.ok(source.indexOf("buildAssistantSqlQuery(command)") < source.indexOf("supabase.auth.getUser()"))
-    assert.match(source, /isLocalAdminRequest\(request\)/)
-    assert.match(source, /x-xmz-local-admin/)
+    assert.equal(source.includes("isLocalAdminRequest"), false)
+    assert.match(source, /if \(!user\)/)
     assert.match(source, /sql: spec\.sql/)
   })
 })

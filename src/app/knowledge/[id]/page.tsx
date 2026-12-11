@@ -1,35 +1,7 @@
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import { getKnowledgeDocument } from "@/lib/data/knowledge"
-
-export default async function KnowledgeDetailPage({ params }: { params: { id: string } }) {
-  const doc = await getKnowledgeDocument(params.id)
-  if (!doc) notFound()
-
-  return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            {doc.category && <span className="rounded bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">{doc.category}</span>}
-            {doc.source && <span className="text-xs text-muted-foreground">来源：{doc.source}</span>}
-          </div>
-          <h1 className="text-xl font-semibold">{doc.title}</h1>
-        </div>
-        <div className="flex gap-2">
-          <Link href={`/knowledge/${doc.id}/edit`} className="rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground">编辑</Link>
-        </div>
-      </div>
-      {doc.tags && doc.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {doc.tags.map(tag => <span key={tag} className="rounded-full bg-secondary/70 px-2 py-0.5 text-xs text-muted-foreground">{tag}</span>)}
-        </div>
-      )}
-      <div className="rounded-lg border border-border bg-card p-6">
-        <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap text-sm">
-          {doc.content || <span className="text-muted-foreground">暂无内容</span>}
-        </div>
-      </div>
-    </div>
-  )
-}
+"use client"
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import type { KnowledgeDocument } from '@/lib/database.types'
+import { Notice } from '@/components/knowledge/shared'
+/** XMZUPDATE 20261211 原文档详情经本人鉴权接口读取，正式资产另用registry UUID入口。 */
+export default function KnowledgeDetailPage({params}:{params:{id:string}}){const[doc,setDoc]=useState<(KnowledgeDocument&{_governance?:{id:string;revision:number;publication_state:string}|null})|null>(null);const[error,setError]=useState('');useEffect(()=>{const controller=new AbortController();fetch('/api/knowledge/'+params.id,{cache:'no-store',signal:controller.signal}).then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||'文档加载失败');setDoc(data)}).catch(e=>{if(e.name!=='AbortError')setError(e.message)});return()=>controller.abort()},[params.id]);return <div className="mx-auto max-w-3xl space-y-6"><Link href="/knowledge" className="text-sm text-muted-foreground hover:underline">← 返回知识库</Link><Notice message={error} error/>{doc?<><div className="flex items-start justify-between gap-3"><div><div className="mb-1 flex flex-wrap gap-2 text-xs text-muted-foreground">{doc.category?<span>{doc.category}</span>:null}{doc.source?<span>来源：{doc.source}</span>:null}</div><h1 className="text-xl font-semibold">{doc.title}</h1></div><Link href={'/knowledge/'+doc.id+'/edit'} className="rounded-md border border-border px-3 py-1.5 text-sm">编辑</Link></div>{doc._governance?<div className="rounded-md border border-border p-3 text-sm">已纳管 · v{doc._governance.revision} · 修改须提交审核。<Link href={'/knowledge/assets/'+doc._governance.id} className="ml-2 text-primary hover:underline">查看正式版本</Link></div>:<p className="text-xs text-amber-600">原有文档，尚未纳管审核；不能作为已验证正式知识。</p>}{doc.tags?.length?<div className="flex flex-wrap gap-1.5">{doc.tags.map(tag=><span key={tag} className="rounded-full bg-secondary px-2 py-0.5 text-xs">{tag}</span>)}</div>:null}<div className="rounded-lg border border-border bg-card p-6"><div className="whitespace-pre-wrap break-words text-sm">{doc.content||'暂无内容'}</div></div></>:!error?<p className="py-12 text-center text-sm text-muted-foreground">正在加载文档...</p>:null}</div>}

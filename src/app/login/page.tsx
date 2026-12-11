@@ -8,6 +8,7 @@ import {
   REMEMBER_CREDENTIALS_KEY,
   isAdminLoginName,
   normalizeLoginName,
+  migrateRememberedAccount,
 } from "@/lib/auth/local-admin"
 import { signInOrSignUpWithPassword } from "@/lib/auth/password-login"
 import { createClient } from "@/lib/supabase/client"
@@ -26,20 +27,14 @@ export default function LoginPage() {
   const [rememberPassword, setRememberPassword] = useState(false)
 
   const isXiaomeiLogin = isAdminLoginName(email)
-  const canSubmit = email.trim().length > 0 && (isXiaomeiLogin || password.length >= 6) && !loading
+  const canSubmit = email.trim().length > 0 && password.length >= 6 && !loading
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(REMEMBER_CREDENTIALS_KEY)
-      if (!saved) return
-
-      const parsed = JSON.parse(saved) as { email?: string; password?: string }
-      if (parsed.email) setEmail(parsed.email)
-      if (parsed.password) setPassword(parsed.password)
-      setRememberPassword(true)
-    } catch {
-      window.localStorage.removeItem(REMEMBER_CREDENTIALS_KEY)
-    }
+      const remembered=migrateRememberedAccount(window.localStorage) // 禁用浏览器存储也不能阻止真实登录。
+      if (remembered) { setEmail(remembered); setRememberPassword(true) }
+      window.localStorage.removeItem(ADMIN_REMEMBER_FLAG)
+    } catch { /* 浏览器存储不可用时仅取消记住账号。 */ }
   }, [])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -52,7 +47,7 @@ export default function LoginPage() {
 
     try {
       if (isXiaomeiLogin) {
-        const res = await fetch("/api/auth/admin-login", { method: "POST" })
+        const res = await fetch("/api/auth/admin-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) })
         const data = await res.json()
 
         if (!res.ok || !data.ok) {
@@ -60,8 +55,11 @@ export default function LoginPage() {
           return
         }
 
-        window.localStorage.setItem(ADMIN_REMEMBER_FLAG, "1")
-        window.localStorage.removeItem(REMEMBER_CREDENTIALS_KEY)
+        try {
+          window.localStorage.removeItem(ADMIN_REMEMBER_FLAG)
+          if (rememberPassword) window.localStorage.setItem(REMEMBER_CREDENTIALS_KEY, JSON.stringify({ email: email.trim() }))
+          else window.localStorage.removeItem(REMEMBER_CREDENTIALS_KEY)
+        } catch { /* 账号记忆失败不影响已取得的会话。 */ }
         setNotice("登录成功，正在进入工作台。")
         router.push("/dashboard")
         router.refresh()
@@ -79,15 +77,17 @@ export default function LoginPage() {
       const result = await signInOrSignUpWithPassword(supabase, normalizedEmail, password)
 
       if (result.ok) {
+        try {
         if (rememberPassword) {
           window.localStorage.setItem(
             REMEMBER_CREDENTIALS_KEY,
-            JSON.stringify({ email: normalizedEmail, password })
+            JSON.stringify({ email: normalizedEmail })
           )
         } else {
           window.localStorage.removeItem(REMEMBER_CREDENTIALS_KEY)
         }
         window.localStorage.removeItem(ADMIN_REMEMBER_FLAG)
+        } catch { /* 禁用本地存储时仍正常进入工作台。 */ }
         setNotice(result.mode === "signed-up" ? "账号已创建，正在进入工作台。" : "登录成功，正在进入工作台。")
         router.push("/dashboard")
         router.refresh()
@@ -158,7 +158,7 @@ export default function LoginPage() {
               />
             </label>
 
-            {!isXiaomeiLogin && (
+            {(
               <label className="block">
                 <span className="mb-2 flex items-center gap-2 text-base font-medium text-slate-200">
                   <ShieldCheck className="h-5 w-5 text-slate-400" />
@@ -175,10 +175,10 @@ export default function LoginPage() {
               </label>
             )}
 
-            {!isXiaomeiLogin && (
+            {(
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950 px-4 py-3">
                 <span>
-                  <span className="block text-sm font-medium text-slate-200">记住密码</span>
+                  <span className="block text-sm font-medium text-slate-200">记住账号</span>
                 </span>
                 <input
                   type="checkbox"
@@ -207,7 +207,7 @@ export default function LoginPage() {
               disabled={!canSubmit}
               className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 text-base font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-300 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
             >
-              {loading ? "正在处理..." : isXiaomeiLogin || demoMode ? "进入工作台" : "登录或首次注册"}
+              {loading ? "正在处理..." : demoMode ? "进入工作台" : "登录或首次注册"}
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>

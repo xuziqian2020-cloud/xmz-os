@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { getLocalFilesRoot, saveLocalFallbackFile } from "@/lib/files/local-storage"
@@ -8,6 +9,7 @@ export const runtime = "nodejs"
 const MAX_DATABASE_FALLBACK_DATA_URL_BYTES = 2 * 1024 * 1024
 const MAX_DATABASE_FALLBACK_FILE_BYTES = 5 * 1024 * 1024
 
+/** XMZUPDATE 20261211 上传前确认项目归属，附件使用私有定位符与不可覆盖对象键。 */
 export async function POST(request: Request) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -15,21 +17,25 @@ export async function POST(request: Request) {
 
   const formData = await request.formData()
   const file = formData.get("file") as File
-  if (!file) return NextResponse.json({ error: "未选择文件" }, { status: 400 })
+  if (!file || typeof file.arrayBuffer !== "function") return NextResponse.json({ error: "未选择文件" }, { status: 400 })
   const projectId = formData.get("project_id")?.toString() || null
+  if (projectId) {
+    const { data: project, error }=await supabase.from("projects").select("id").eq("id",projectId).eq("user_id",user.id).is("deleted_at",null).maybeSingle() // 项目ID不能绕过本人归属。
+    if (error || !project) return NextResponse.json({ error: "所属项目不存在或无权使用。" }, { status: 400 })
+  }
   const relativePath = sanitizeRelativePath(formData.get("relative_path")?.toString() || "")
   const displayName = relativePath || file.name
 
-  const fileName = `${user.id}/${Date.now()}-${displayName}`
+  const fileName = `${user.id}/${randomUUID()}` // 显示名只作展示，不进入授权对象键。
   const fileType = inferFileType(file.name, file.type)
 
   let storagePath = ""
   const { error: uploadError } = await uploadToStorageBucket(supabase.storage.from("user-files"), fileName, file)
 
   if (!uploadError) {
-    const { data: publicUrl } = supabase.storage.from("user-files").getPublicUrl(fileName)
-    storagePath = publicUrl.publicUrl
+    storagePath = `storage:user-files/${fileName}` // 私有桶不保存公开URL或短期签名。
   } else {
+    if (/permission|policy|row.level|unauthori[sz]ed|forbidden/i.test(uploadError.message || "")) return NextResponse.json({ error: "附件存储权限不足，请联系管理流程处理。" }, { status: 403 }) // 权限拒绝不能通过云数据库兜底绕过。
     if (canUseLocalFallback() && shouldUseLocalFallback(file)) {
       storagePath = await saveLocalFallbackFile(getLocalFilesRoot(), user.id, displayName, file)
     } else if (file.size > MAX_DATABASE_FALLBACK_FILE_BYTES) {
@@ -43,10 +49,10 @@ export async function POST(request: Request) {
   const { data, error } = await supabase.from("files").insert({
     user_id: user.id, project_id: projectId, file_name: displayName, file_type: fileType,
     file_size: file.size, storage_path: storagePath,
-  }).select().single()
+  }).select("id,user_id,project_id,file_name,file_type,file_size,remark,created_at,updated_at,deleted_at").single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  return NextResponse.json({ ...data, can_download: true })
 }
 
 function sanitizeRelativePath(value: string): string {

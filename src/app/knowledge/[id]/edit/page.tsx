@@ -1,6 +1,7 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter, useParams } from "next/navigation"
+import { GovernanceFields, governancePayload, defaultGovernance } from "@/components/knowledge/governance-fields"
 
 export default function EditKnowledgePage() {
   const params = useParams(); const id = params.id as string
@@ -11,26 +12,34 @@ export default function EditKnowledgePage() {
   const [tags, setTags] = useState("")
   const [loading, setLoading] = useState(false)
   const [pageLoading, setPageLoading] = useState(true)
+  const [managed, setManaged] = useState(false)
+  const [baseRevision, setBaseRevision] = useState(0)
+  const [review, setReview] = useState(false)
+  const [reason, setReason] = useState("")
+  const [governance, setGovernance] = useState(defaultGovernance)
+  const [identifiers, setIdentifiers] = useState("[]")
+  const [error, setError] = useState("")
+  const operation = useRef<{payload:string;id:string}|null>(null)
 
   useEffect(() => {
-    fetch(`/api/knowledge/${id}`).then(r => r.json()).then(d => {
-      setTitle(d.title || ""); setContent(d.content || ""); setCategory(d.category || "")
-      setTags(d.tags?.join(", ") || "")
-    }).finally(() => setPageLoading(false))
+    let cancelled=false
+    fetch('/api/knowledge/'+id,{cache:'no-store'}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'文档读取失败');if(cancelled)return;setTitle(data.title||'');setContent(data.content||'');setCategory(data.category||'');setTags(data.tags?.join(', ')||'');setManaged(Boolean(data._governance));setBaseRevision(data._governance?.revision??0);setReview(Boolean(data._governance))}).catch(e=>{if(!cancelled)setError(e.message)}).finally(()=>{if(!cancelled)setPageLoading(false)})
+    return()=>{cancelled=true}
   }, [id])
 
+  /** XMZUPDATE 20261211 已纳管正文使用页面加载时基线提交提案，不能静默覆盖后续修订。 */
   const handleSubmit = async () => {
-    setLoading(true)
-    const res = await fetch(`/api/knowledge/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: title.trim(), content, category: category || undefined,
-        tags: tags ? tags.split(",").map(s => s.trim()).filter(Boolean) : undefined,
-      }),
-    })
-    if (res.ok) { router.push(`/knowledge/${id}`); router.refresh() }
-    setLoading(false)
+    setLoading(true);setError('')
+    try {
+      const payload={title:title.trim(),content,category:category||null,tags:tags?tags.split(',').map(value=>value.trim()).filter(Boolean):null,...(review?{submit_for_review:true,reason,...(!managed?governancePayload(governance,identifiers):{}),...(managed?{base_revision:baseRevision}:{})}:{})}
+      const key=JSON.stringify(payload)
+      if(operation.current?.payload!==key)operation.current={payload:key,id:crypto.randomUUID()}
+      const response=await fetch('/api/knowledge/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,...(review?{operation_id:operation.current!.id}:{})})})
+      const result=await response.json()
+      if(!response.ok)throw new Error(result.error||'保存失败')
+      operation.current=null
+      router.push(response.status===202?'/knowledge?tab=review':'/knowledge/'+id);router.refresh()
+    } catch(e) {setError(e instanceof Error?e.message:'保存失败')} finally {setLoading(false)}
   }
 
   if (pageLoading) return <div className="py-20 text-center text-sm text-muted-foreground">加载中...</div>
@@ -52,8 +61,11 @@ export default function EditKnowledgePage() {
           <textarea value={content} onChange={e => setContent(e.target.value)} rows={16} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-mono outline-none focus:border-primary/30 focus:ring-1 focus:ring-primary/20 resize-y" />
         </div>
       </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={review} disabled={managed} onChange={e=>setReview(e.target.checked)}/>{managed?`已纳管 v${baseRevision}，修改必须提交审核`:"提交审核并纳入正式资产（原文档UUID保留）"}</label>
+      {review && <GovernanceFields reason={reason} setReason={setReason} governance={governance} setGovernance={setGovernance} identifiers={identifiers} setIdentifiers={setIdentifiers}/>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex items-center gap-3">
-        <button onClick={handleSubmit} disabled={loading} className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40">保存</button>
+        <button onClick={handleSubmit} disabled={loading || !title.trim() || (review && !reason.trim())} className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40">{review?"提交审核（正式内容暂不变）":"保存"}</button>
         <button onClick={() => router.back()} className="rounded-md px-4 py-2 text-sm text-muted-foreground hover:text-foreground">取消</button>
       </div>
     </div>

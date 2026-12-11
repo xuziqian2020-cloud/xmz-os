@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { FileText, FolderUp } from "lucide-react"
+import { GovernanceFields, governancePayload, defaultGovernance } from "@/components/knowledge/governance-fields"
 import { buildKnowledgeImportPayload, type ExtractedKnowledgeDocument } from "@/lib/knowledge/import-documents"
 
 const folderInputProps = { webkitdirectory: "", directory: "" } as any
@@ -23,6 +24,11 @@ export default function NewKnowledgePage() {
   const [batchImporting, setBatchImporting] = useState(false)
   const [batchMessage, setBatchMessage] = useState("")
   const [error, setError] = useState("")
+  const [review, setReview] = useState(searchParams.get("review") === "1")
+  const [reason, setReason] = useState("")
+  const [governance, setGovernance] = useState(defaultGovernance)
+  const [identifiers, setIdentifiers] = useState("[]")
+  const operation = useRef<{payload:string;id:string}|null>(null)
 
   useEffect(() => {
     fetch("/api/projects")
@@ -116,33 +122,19 @@ export default function NewKnowledgePage() {
     setProjectId("")
   }
 
+  /** XMZUPDATE 20261211 新建可保留未评估文档或仅提交待审提案，回执不冒充正式发布。 */
   async function handleSubmit() {
-    if (!title.trim()) return
-    setLoading(true)
-    setError("")
-
-    const res = await fetch("/api/knowledge", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: title.trim(),
-        content,
-        category: category || undefined,
-        source: source || undefined,
-        tags: tags ? tags.split(",").map((item) => item.trim()).filter(Boolean) : undefined,
-        project_id: projectId || null,
-      }),
-    })
-
-    if (!res.ok) {
-      setError((await res.json()).error || "创建失败")
-      setLoading(false)
-      return
-    }
-
-    const doc = await res.json()
-    router.push(presetProjectId ? `/projects/${presetProjectId}/knowledge` : `/knowledge/${doc.id}`)
-    router.refresh()
+    if(!title.trim())return
+    setLoading(true);setError('')
+    try {
+      const payload={title:title.trim(),content,category:category||null,source:source||null,tags:tags?tags.split(',').map(value=>value.trim()).filter(Boolean):null,project_id:projectId||null,...(review?{submit_for_review:true,reason,...governancePayload(governance,identifiers)}:{})}
+      const key=JSON.stringify(payload)
+      if(operation.current?.payload!==key)operation.current={payload:key,id:crypto.randomUUID()}
+      const response=await fetch('/api/knowledge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,...(review?{operation_id:operation.current!.id}:{})})})
+      const result=await response.json();if(!response.ok)throw new Error(result.error||'创建失败')
+      operation.current=null
+      router.push(response.status===202?'/knowledge?tab=review':presetProjectId?'/projects/'+presetProjectId+'/knowledge':'/knowledge/'+result.id);router.refresh()
+    }catch(e){setError(e instanceof Error?e.message:'创建失败')}finally{setLoading(false)}
   }
 
   return (
@@ -191,9 +183,11 @@ export default function NewKnowledgePage() {
         </div>
         {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
       </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={review} onChange={e=>setReview(e.target.checked)}/>提交审核（获准正文经人工审核后正式发布）</label>
+      {review && <GovernanceFields reason={reason} setReason={setReason} governance={governance} setGovernance={setGovernance} identifiers={identifiers} setIdentifiers={setIdentifiers}/>}
       <div className="flex items-center gap-3">
-        <button onClick={handleSubmit} disabled={!title.trim() || loading || batchImporting} className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40">
-          {loading ? "创建中..." : "创建文档"}
+        <button onClick={handleSubmit} disabled={!title.trim() || loading || batchImporting || (review && !reason.trim())} className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-40">
+          {loading ? "正在提交..." : review ? "提交审核" : "创建文档"}
         </button>
         <button onClick={() => router.back()} className="rounded-md px-4 py-2 text-sm text-muted-foreground hover:text-foreground">取消</button>
       </div>

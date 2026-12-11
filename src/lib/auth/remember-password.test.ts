@@ -6,11 +6,13 @@ function source(path: string): string {
   return readFileSync(new URL(path, import.meta.url), "utf8")
 }
 
-describe("remember password login", () => {
-  it("does not show the browser-only storage hint on the login form", () => {
+describe("remember account login", () => {
+  it("只记住账号，不把密码写入持久存储", () => {
     const loginPage = source("../../app/login/page.tsx")
 
-    assert.match(loginPage, /记住密码/)
+    assert.match(loginPage, /记住账号/)
+    assert.equal(loginPage.includes("JSON.stringify({ email: normalizedEmail, password })"), false)
+    assert.equal(loginPage.includes("setPassword(parsed.password)"), false)
     assert.equal(loginPage.includes("仅保存在当前浏览器"), false)
   })
 

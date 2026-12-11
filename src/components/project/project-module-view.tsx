@@ -255,7 +255,7 @@ function ProjectModuleItem({ moduleKey, item, onDelete, onItemSaved }: { moduleK
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {moduleKey === "files" && item.storage_path && (
+          {moduleKey === "files" && item.can_download && (
             <a href={`/api/files/${item.id}/download`} className="rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground">
               下载
             </a>

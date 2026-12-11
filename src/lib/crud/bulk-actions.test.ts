@@ -23,12 +23,13 @@ describe("bulk list actions", () => {
 
   for (const page of searchableBulkPages) {
     it(`${page} supports keyword search and selected batch delete`, () => {
-      const source = readAppFile(page)
+      const source = readAppFile(page === "src/app/knowledge/page.tsx" ? "src/components/knowledge/legacy-list.tsx" : page)
       assert.match(source, /search/)
       assert.match(source, /selectedIds/)
       assert.match(source, /toggleSelection/)
       assert.match(source, /handleBulkDelete/)
-      assert.match(source, /批量删除/)
+      if (page === "src/app/knowledge/page.tsx") assert.match(source, /BulkActionBar/)
+      else assert.match(source, /批量删除/)
     })
   }
 

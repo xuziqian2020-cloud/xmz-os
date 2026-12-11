@@ -64,3 +64,11 @@ export async function signInOrSignUpWithPassword(
     message: "账号已创建，但 Supabase 仍要求邮箱确认。请在 Supabase Auth 设置里关闭 Confirm email。",
   }
 }
+
+/** XMZADD 20261211 兼容别名仅登录已有账号，必须取得真实会话，不自动注册。 */
+export async function authenticateExistingAccount(client: Pick<PasswordAuthClient, "auth"> | { auth: Pick<PasswordAuthClient["auth"], "signInWithPassword"> }, email: string, password: string): Promise<PasswordAuthResult> {
+  if (!email.trim() || password.length < 6 || password.length > 1024) return { ok: false, reason: "invalid-credentials", message: "请输入账号与实际登录密码。" }
+  const result = await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password }) // 仅使用本次用户输入，禁止预置共享密码。
+  if (result.error || !result.data?.session) return { ok: false, reason: "invalid-credentials", message: "账号或密码不正确。" }
+  return { ok: true, mode: "signed-in" }
+}

@@ -16,11 +16,11 @@ describe("folder upload and preview", () => {
     assert.match(uploadRoute, /file_name:\s*displayName/)
   })
 
-  it("lets the download route return inline content for previews", () => {
+  it("预览始终使用受控安全响应头", () => {
     const downloadRoute = source("../../app/api/files/[id]/download/route.ts")
 
     assert.match(downloadRoute, /searchParams\.get\("preview"\)\s*===\s*"1"/)
-    assert.match(downloadRoute, /buildContentDisposition\(download\.fileName,\s*preview\)/)
+    assert.match(downloadRoute, /safeAttachmentHeaders\(download\.contentType,\s*download\.fileName,\s*preview\)/)
   })
 
   it("renders text previews inside the application instead of a white iframe", () => {

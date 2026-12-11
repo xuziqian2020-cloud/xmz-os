@@ -4,7 +4,7 @@ import { describe, it } from "node:test"
 
 describe("user profile persistence", () => {
   it("adds a Supabase profile table for avatar and personal information", () => {
-    const source = readFileSync("supabase/migrations/002_user_profiles.sql", "utf8")
+    const source = readFileSync("supabase/legacy-migrations/002_user_profiles.sql", "utf8")
 
     assert.match(source, /CREATE TABLE IF NOT EXISTS user_profiles/)
     assert.match(source, /display_name\s+TEXT/)
