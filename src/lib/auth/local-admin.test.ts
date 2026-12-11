@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import { buildLocalAdminHeaders, isAdminLoginName, normalizeLoginName, migrateRememberedAccount, REMEMBER_CREDENTIALS_KEY } from "./local-admin"
 
 describe("local admin login helpers", () => {
-  it("只允许既有别名触发需要密码的兼容入口", () => {
+  it("只有既有徐小美别名触发原快捷入口", () => {
     assert.equal(isAdminLoginName("徐小美"), true)
     assert.equal(isAdminLoginName(" 徐小美 "), true)
     assert.equal(isAdminLoginName("admin"), false)

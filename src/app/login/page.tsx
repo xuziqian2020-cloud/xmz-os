@@ -14,6 +14,7 @@ import { signInOrSignUpWithPassword } from "@/lib/auth/password-login"
 import { createClient } from "@/lib/supabase/client"
 import { isDemoMode } from "@/lib/supabase/demo"
 
+/** XMZUPDATE 20261211 恢复徐小美快捷入口，普通邮箱继续使用原密码登录。 */
 export default function LoginPage() {
   const router = useRouter()
   const demoMode = isDemoMode()
@@ -27,7 +28,7 @@ export default function LoginPage() {
   const [rememberPassword, setRememberPassword] = useState(false)
 
   const isXiaomeiLogin = isAdminLoginName(email)
-  const canSubmit = email.trim().length > 0 && password.length >= 6 && !loading
+  const canSubmit = email.trim().length > 0 && (isXiaomeiLogin || password.length >= 6) && !loading
 
   useEffect(() => {
     try {
@@ -37,6 +38,7 @@ export default function LoginPage() {
     } catch { /* 浏览器存储不可用时仅取消记住账号。 */ }
   }, [])
 
+  /** XMZUPDATE 20261211 快捷账号免输密码，沿用后台创建的原登录会话进入工作台。 */
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canSubmit) return
@@ -47,7 +49,7 @@ export default function LoginPage() {
 
     try {
       if (isXiaomeiLogin) {
-        const res = await fetch("/api/auth/admin-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) })
+        const res = await fetch("/api/auth/admin-login", { method: "POST" })
         const data = await res.json()
 
         if (!res.ok || !data.ok) {
@@ -158,7 +160,7 @@ export default function LoginPage() {
               />
             </label>
 
-            {(
+            {!isXiaomeiLogin && (
               <label className="block">
                 <span className="mb-2 flex items-center gap-2 text-base font-medium text-slate-200">
                   <ShieldCheck className="h-5 w-5 text-slate-400" />
@@ -207,7 +209,7 @@ export default function LoginPage() {
               disabled={!canSubmit}
               className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 text-base font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-300 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
             >
-              {loading ? "正在处理..." : demoMode ? "进入工作台" : "登录或首次注册"}
+              {loading ? "正在处理..." : isXiaomeiLogin || demoMode ? "进入工作台" : "登录或首次注册"}
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>

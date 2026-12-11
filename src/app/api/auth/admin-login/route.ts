@@ -3,16 +3,19 @@ import { authenticateExistingAccount } from "@/lib/auth/password-login"
 import { isSupabaseReady } from "@/lib/supabase/config"
 import { createClient } from "@/lib/supabase/server"
 
-/** XMZUPDATE 20261211 既有别名仍可登录，但必须校验用户输入的真实密码。 */
+/** XMZUPDATE 20261211 按用户要求恢复徐小美免输密码登录，沿用服务端既有快捷账号建立会话。 */
 export async function POST(request: Request) {
   if (!isSupabaseReady()) return NextResponse.json({ error: "登录服务尚未配置。" }, { status: 503 })
-  const origin=request.headers.get("origin") // 阻止其他站点借用登录入口替换用户会话。
-  if (origin && origin!==new URL(request.url).origin) return NextResponse.json({ error: "请求来源无效。" }, { status: 403 })
-  let body: { password?: unknown }
-  try { body=await request.json() } catch { return NextResponse.json({ error: "请求格式无效。" }, { status: 400 }) }
-  if (!body || typeof body!=="object" || Array.isArray(body) || typeof body.password!=="string") return NextResponse.json({ error: "请输入登录密码。" }, { status: 400 })
-  const email=process.env.XMZ_ADMIN_EMAIL || "xuxiaomei@xmz-os.local" // 保留既有账号别名，不生成新账户或回退本地管理员。
-  const result=await authenticateExistingAccount(createClient(),email,body.password)
-  if (!result.ok) return NextResponse.json({ error: result.message }, { status: 401 })
-  return NextResponse.json({ ok: true, mode: "supabase", message: "登录成功" }, { headers: { "Cache-Control": "no-store" } })
+  const origin = request.headers.get("origin") // 防止外部站点替换用户当前登录会话。
+  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "请求来源无效。" }, { status: 403 })
+  const supabase = createClient()
+  const adminEmail = process.env.XMZ_ADMIN_EMAIL || "xuxiaomei@xmz-os.local" // 复用原快捷账号，保持原数据归属。
+  const adminPassword = process.env.XMZ_ADMIN_PASSWORD || "xmz-admin-local-password-2026" // 原有配置仅在服务端使用，不返回浏览器。
+  const suffix = Buffer.from(process.env.NEXT_PUBLIC_SUPABASE_URL || "local").toString("hex").slice(0, 12) // 兼容旧版按项目生成的快捷账号。
+  const candidates = Array.from(new Set([adminEmail, "xuxiaomei@xmz.local", `xuxiaomei-${suffix}@xmz.local`]))
+  for (const email of candidates) {
+    const result = await authenticateExistingAccount(supabase, email, adminPassword) // 用户无需输入密码，认证仍由原账号完成。
+    if (result.ok) return NextResponse.json({ ok: true, mode: "supabase", message: "登录成功" }, { headers: { "Cache-Control": "no-store" } })
+  }
+  return NextResponse.json({ error: "快捷登录暂不可用，请稍后重试。" }, { status: 401, headers: { "Cache-Control": "no-store" } })
 }
